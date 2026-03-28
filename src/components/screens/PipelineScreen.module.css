@@ -1,0 +1,444 @@
+.screen {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.headerCopy {
+  max-width: 42rem;
+}
+
+.breadcrumb {
+  color: rgba(185, 200, 222, 0.78);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 0.6rem;
+  font-size: clamp(2.15rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.description {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  font-size: 1.03rem;
+  line-height: 1.6;
+}
+
+.agentCard {
+  min-width: 11rem;
+  padding: 1rem 1.2rem;
+  border-radius: 0.9rem;
+  background: var(--panel);
+}
+
+.agentCardLabel {
+  color: rgba(185, 200, 222, 0.72);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.agentCardValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 700;
+}
+
+.agentDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.55fr;
+  gap: 1rem;
+}
+
+.queueColumn,
+.workspaceCard,
+.statCard {
+  border-radius: 1rem;
+  background: rgba(19, 27, 46, 0.96);
+  border: 1px solid rgba(69, 70, 77, 0.08);
+}
+
+.queueColumn {
+  padding: 1.2rem;
+}
+
+.queueHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.queueTitle,
+.sectionLabel,
+.statTitle {
+  color: rgba(185, 200, 222, 0.78);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.queueList {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.queueItem {
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: rgba(34, 42, 61, 0.58);
+}
+
+.queueMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.queueId {
+  color: rgba(185, 200, 222, 0.42);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+}
+
+.queueItemTitle {
+  margin-top: 0.85rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.queueItemMeta {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.queueNote {
+  margin-top: 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.queueNoteAccent {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.queueProgress {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.queueProgressLabel,
+.queueProgressValue {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.queueProgressBar {
+  min-width: 0;
+}
+
+.workspaceCard {
+  padding: 1.6rem;
+}
+
+.workspaceHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.workspaceTitle {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.workspaceSubtitle {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.workspaceActions {
+  display: inline-flex;
+  gap: 0.65rem;
+}
+
+.workspaceActions button {
+  min-height: 2.4rem;
+  padding: 0 0.95rem;
+  border-radius: 0.65rem;
+  background: rgba(49, 57, 77, 0.72);
+  color: var(--foreground);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.summaryBlock {
+  margin-top: 1.4rem;
+  padding: 1rem;
+  border-radius: 0.85rem;
+  background: rgba(6, 14, 32, 0.7);
+}
+
+.summaryBlock p {
+  margin-top: 0.65rem;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.fieldInput {
+  min-height: 2.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.7rem;
+  background: rgba(6, 14, 32, 0.7);
+  color: var(--text-soft);
+}
+
+.fieldInput svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.insightPanel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  margin-top: 1.4rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: 0.9rem;
+  background: rgba(5, 0, 96, 0.3);
+  border: 1px solid rgba(192, 193, 255, 0.2);
+}
+
+.insightIcon {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.85rem;
+  color: var(--violet);
+  background: rgba(192, 193, 255, 0.16);
+}
+
+.insightIcon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.insightTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.insightBody {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.workspaceFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.reviewing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reviewingLabel {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.ctaRow {
+  display: inline-flex;
+  gap: 1rem;
+}
+
+.secondaryCta,
+.primaryCta {
+  min-height: 3.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0 1.4rem;
+  border-radius: 0.8rem;
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 800;
+}
+
+.secondaryCta {
+  border: 2px solid rgba(68, 226, 205, 0.28);
+  color: var(--teal);
+}
+
+.primaryCta {
+  color: #003731;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-strong) 100%);
+  box-shadow: 0 20px 40px -30px rgba(68, 226, 205, 0.55);
+}
+
+.secondaryCta svg,
+.primaryCta svg,
+.statIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: 0.9fr 0.9fr 1.4fr;
+  gap: 1rem;
+}
+
+.statCard {
+  min-height: 9rem;
+  padding: 1.3rem 1.4rem;
+}
+
+.statIcon {
+  color: var(--teal);
+}
+
+.statValue {
+  margin-top: 0.75rem;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 1.85rem;
+  font-weight: 800;
+}
+
+.statBody {
+  margin-top: 0.55rem;
+  color: rgba(185, 200, 222, 0.58);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.logCard {
+  position: relative;
+  overflow: hidden;
+}
+
+.logHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.liveFeed {
+  color: var(--teal);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+}
+
+.logList {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.logEntry {
+  color: var(--text-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.logDecoration {
+  position: absolute;
+  right: -0.8rem;
+  bottom: -0.8rem;
+  width: 5rem;
+  height: 5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  color: rgba(109, 112, 251, 0.28);
+  background: linear-gradient(135deg, rgba(109, 112, 251, 0.1), transparent);
+}
+
+.logDecoration svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+@media (max-width: 1120px) {
+  .workspaceGrid,
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .header,
+  .workspaceHeader,
+  .workspaceFooter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fieldsGrid,
+  .ctaRow {
+    grid-template-columns: 1fr;
+    display: grid;
+    width: 100%;
+  }
+
+  .queueProgress {
+    grid-template-columns: 1fr;
+  }
+}

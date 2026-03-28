@@ -1,0 +1,118 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.5rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pill::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.teal {
+  color: var(--teal);
+  background: rgba(68, 226, 205, 0.12);
+  border-color: rgba(68, 226, 205, 0.18);
+}
+
+.violet {
+  color: var(--violet);
+  background: rgba(192, 193, 255, 0.12);
+  border-color: rgba(192, 193, 255, 0.16);
+}
+
+.neutral {
+  color: var(--text-muted);
+  background: rgba(185, 200, 222, 0.08);
+  border-color: rgba(185, 200, 222, 0.12);
+}
+
+.rose {
+  color: var(--rose);
+  background: rgba(255, 180, 171, 0.12);
+  border-color: rgba(255, 180, 171, 0.18);
+}
+
+.solid {
+  color: #003731;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-strong) 100%);
+  border-color: transparent;
+}
+
+.solid::before {
+  background: #003731;
+}
+
+.mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.progressTrack {
+  overflow: hidden;
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgba(6, 14, 32, 0.92);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone, var(--teal));
+  box-shadow: 0 0 18px -10px var(--tone, var(--teal));
+}
+
+.avatarStack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  margin-left: -0.45rem;
+  border: 2px solid var(--background);
+  border-radius: 0.85rem;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #eef4ff;
+  box-shadow: 0 8px 18px -14px rgba(0, 0, 0, 0.8);
+}
+
+.avatar:first-child {
+  margin-left: 0;
+}
+
+.violetAvatar {
+  background: linear-gradient(135deg, #c0c1ff 0%, #6d70fb 100%);
+  color: #1000a9;
+}
+
+.tealAvatar {
+  background: linear-gradient(135deg, #44e2cd 0%, #03c6b2 100%);
+  color: #003731;
+}
+
+.slateAvatar {
+  background: linear-gradient(135deg, #31394d 0%, #222a3d 100%);
+}
+
+.avatarCount {
+  background: #222a3d;
+  color: var(--foreground);
+}
