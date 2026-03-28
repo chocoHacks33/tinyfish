@@ -170,6 +170,7 @@
 }
 
 .workspaceCard {
+  position: relative;
   padding: 1.6rem;
 }
 
@@ -211,6 +212,70 @@
   padding: 1rem;
   border-radius: 0.85rem;
   background: rgba(6, 14, 32, 0.7);
+}
+
+.confirmationBanner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.95rem;
+  border: 1px solid transparent;
+  box-shadow: 0 24px 48px -42px rgba(0, 0, 0, 0.85);
+}
+
+.confirmationPending {
+  background: linear-gradient(135deg, rgba(109, 112, 251, 0.18), rgba(6, 14, 32, 0.86));
+  border-color: rgba(192, 193, 255, 0.24);
+}
+
+.confirmationSuccess {
+  background: linear-gradient(135deg, rgba(68, 226, 205, 0.18), rgba(6, 14, 32, 0.86));
+  border-color: rgba(68, 226, 205, 0.26);
+}
+
+.confirmationIcon {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  color: #062c28;
+  background: linear-gradient(135deg, rgba(68, 226, 205, 0.95), rgba(123, 241, 228, 0.95));
+  box-shadow: 0 18px 32px -24px rgba(68, 226, 205, 0.9);
+}
+
+.confirmationIcon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.confirmationCopy {
+  min-width: 0;
+}
+
+.confirmationTitle {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.confirmationBody {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.confirmationMeta {
+  display: grid;
+  gap: 0.3rem;
+  color: rgba(185, 200, 222, 0.82);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  justify-items: end;
+  text-align: right;
 }
 
 .summaryBlock p {
@@ -338,6 +403,20 @@
   height: 1rem;
 }
 
+.secondaryCta:disabled,
+.primaryCta:disabled {
+  cursor: default;
+}
+
+.secondaryCta:disabled {
+  opacity: 0.72;
+}
+
+.primaryCta:disabled {
+  color: rgba(0, 55, 49, 0.88);
+  box-shadow: 0 16px 34px -28px rgba(68, 226, 205, 0.48);
+}
+
 .statsGrid {
   display: grid;
   grid-template-columns: 0.9fr 0.9fr 1.4fr;
@@ -440,5 +519,15 @@
 
   .queueProgress {
     grid-template-columns: 1fr;
+  }
+
+  .confirmationBanner {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .confirmationMeta {
+    justify-items: start;
+    text-align: left;
   }
 }

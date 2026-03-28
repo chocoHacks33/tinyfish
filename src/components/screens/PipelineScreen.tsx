@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { AvatarStack } from "@/components/ui/AvatarStack";
 import { Icon } from "@/components/ui/Icons";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -5,7 +8,80 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { activityFeed, pipelineStats, queueItems } from "@/lib/mock-data";
 import styles from "./PipelineScreen.module.css";
 
+type SubmissionState = "idle" | "submitting" | "submitted";
+
 export function PipelineScreen() {
+  const [submissionState, setSubmissionState] = useState<SubmissionState>("idle");
+  const [submissionTimestamp, setSubmissionTimestamp] = useState("");
+
+  useEffect(() => {
+    if (submissionState !== "submitting") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      const timestamp = new Intl.DateTimeFormat("en-SG", {
+        dateStyle: "medium",
+        hour: "numeric",
+        hour12: true,
+        minute: "2-digit",
+        timeZone: "Asia/Singapore",
+      }).format(new Date());
+
+      setSubmissionTimestamp(timestamp);
+      setSubmissionState("submitted");
+    }, 1400);
+
+    return () => window.clearTimeout(timer);
+  }, [submissionState]);
+
+  const displayedQueueItems = queueItems.map((item, index) => {
+    if (index !== 0) {
+      return item;
+    }
+
+    if (submissionState === "submitting") {
+      return {
+        ...item,
+        note: "Submitting to Portal 02...",
+        status: "Submitting",
+        tone: "violet" as const,
+      };
+    }
+
+    if (submissionState === "submitted") {
+      return {
+        ...item,
+        note: "Receipt captured • Audit trail sealed",
+        status: "Submitted",
+      };
+    }
+
+    return item;
+  });
+
+  const displayedActivityFeed =
+    submissionState === "submitted"
+      ? [
+          `[${submissionTimestamp}] Submission confirmed: Portal 02 accepted package INFRA-2024-AUTO.`,
+          `[${submissionTimestamp}] Approval receipt stored under audit key A4-228-SOV for reviewer traceability.`,
+          ...activityFeed,
+        ]
+      : submissionState === "submitting"
+        ? [
+            "[LIVE] Submission Agent is packaging the approved response for secure portal delivery...",
+            ...activityFeed,
+          ]
+        : activityFeed;
+
+  function handleApproveSubmit() {
+    if (submissionState !== "idle") {
+      return;
+    }
+
+    setSubmissionState("submitting");
+  }
+
   return (
     <section className={styles.screen}>
       <div className={styles.header}>
@@ -35,7 +111,7 @@ export function PipelineScreen() {
           </div>
 
           <div className={styles.queueList}>
-            {queueItems.map((item, index) => (
+            {displayedQueueItems.map((item, index) => (
               <article key={item.title} className={styles.queueItem}>
                 <div className={styles.queueMeta}>
                   <StatusPill
@@ -82,6 +158,44 @@ export function PipelineScreen() {
               <button type="button">Save for Later</button>
             </div>
           </div>
+
+          {submissionState !== "idle" ? (
+            <div
+              aria-live="polite"
+              className={`${styles.confirmationBanner} ${
+                submissionState === "submitted"
+                  ? styles.confirmationSuccess
+                  : styles.confirmationPending
+              }`}
+              role="status"
+            >
+              <div className={styles.confirmationIcon}>
+                <Icon
+                  name={submissionState === "submitted" ? "check" : "lightning"}
+                />
+              </div>
+              <div className={styles.confirmationCopy}>
+                <div className={styles.confirmationTitle}>
+                  {submissionState === "submitted"
+                    ? "Submission Confirmed"
+                    : "Submitting Approved Bid"}
+                </div>
+                <p className={styles.confirmationBody}>
+                  {submissionState === "submitted"
+                    ? "Infrastructure Expansion 2024 has been accepted by Portal 02 and routed into the secured audit trail."
+                    : "TinyFish is packaging the validated response, attaching the approval record, and performing the portal handshake."}
+                </p>
+              </div>
+              <div className={styles.confirmationMeta}>
+                <span>Ref INFRA-2024-AUTO</span>
+                <span>
+                  {submissionState === "submitted"
+                    ? submissionTimestamp
+                    : "Awaiting receipt"}
+                </span>
+              </div>
+            </div>
+          ) : null}
 
           <div className={styles.summaryBlock}>
             <div className={styles.sectionLabel}>Executive Summary (AI Generated)</div>
@@ -134,13 +248,29 @@ export function PipelineScreen() {
               <span className={styles.reviewingLabel}>Reviewing live</span>
             </div>
             <div className={styles.ctaRow}>
-              <button className={styles.secondaryCta} type="button">
+              <button
+                className={styles.secondaryCta}
+                disabled={submissionState === "submitting"}
+                type="button"
+              >
                 <Icon name="comment" />
                 Manual Override
               </button>
-              <button className={styles.primaryCta} type="button">
-                <Icon name="lightning" />
-                Approve &amp; Submit
+              <button
+                aria-busy={submissionState === "submitting"}
+                className={styles.primaryCta}
+                disabled={submissionState !== "idle"}
+                onClick={handleApproveSubmit}
+                type="button"
+              >
+                <Icon
+                  name={submissionState === "submitted" ? "check" : "lightning"}
+                />
+                {submissionState === "idle"
+                  ? "Approve & Submit"
+                  : submissionState === "submitting"
+                    ? "Submitting..."
+                    : "Submitted"}
               </button>
             </div>
           </div>
@@ -163,7 +293,7 @@ export function PipelineScreen() {
             <span className={styles.liveFeed}>LIVE_FEED</span>
           </div>
           <div className={styles.logList}>
-            {activityFeed.map((entry) => (
+            {displayedActivityFeed.map((entry) => (
               <p key={entry} className={styles.logEntry}>
                 {entry}
               </p>

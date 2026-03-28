@@ -9,16 +9,57 @@ import styles from "./DiscoveryScreen.module.css";
 
 type UiRunStatus = "IDLE" | "STARTING" | "RUNNING" | "COMPLETED" | "FAILED";
 
+type DiscoveryLogEntry = {
+  id: string;
+  message: string;
+  timeLabel: string;
+};
+
 type DiscoveryRunState = {
   error: string | null;
   lastBackendStatus: string | null;
-  logs: string[];
+  logs: DiscoveryLogEntry[];
   message: string;
   runId: string | null;
+  startedAtMs: number | null;
   status: UiRunStatus;
 };
 
+type MonitorStage = {
+  label: string;
+  state: "active" | "complete" | "pending";
+};
+
+type AgentMonitorCard = {
+  detail: string;
+  label: string;
+  platform: string;
+  state: "active" | "complete" | "idle";
+};
+
 const POLL_INTERVAL_MS = 2500;
+
+function createLogEntry(message: string): DiscoveryLogEntry {
+  const now = new Date();
+
+  return {
+    id: `${now.getTime()}-${Math.random().toString(16).slice(2)}`,
+    message,
+    timeLabel: new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      hour12: false,
+      minute: "2-digit",
+      second: "2-digit",
+    }).format(now),
+  };
+}
+
+function appendLogs(
+  existingLogs: DiscoveryLogEntry[],
+  ...messages: string[]
+): DiscoveryLogEntry[] {
+  return [...existingLogs, ...messages.map((message) => createLogEntry(message))];
+}
 
 function toUiStatus(status: string | null): UiRunStatus {
   if (!status) {
@@ -58,6 +99,17 @@ function formatRunLabel(runId: string | null): string {
   return `${runId.slice(0, 8)}...${runId.slice(-4)}`;
 }
 
+function formatElapsed(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  if (minutes === 0) {
+    return `${remainingSeconds}s`;
+  }
+
+  return `${minutes}m ${remainingSeconds.toString().padStart(2, "0")}s`;
+}
+
 function getResultsMessage(results: DiscoveryResult[]): string {
   if (results.length === 0) {
     return "TinyFish completed the scan, but no matching opportunities were returned.";
@@ -66,14 +118,185 @@ function getResultsMessage(results: DiscoveryResult[]): string {
   return `TinyFish found ${results.length} live discovery results for the current procurement brief.`;
 }
 
+function getEstimatedProgress(status: UiRunStatus, elapsedSeconds: number): number {
+  if (status === "IDLE") {
+    return 0;
+  }
+
+  if (status === "STARTING") {
+    return 8;
+  }
+
+  if (status === "FAILED") {
+    return Math.min(92, 18 + elapsedSeconds * 3);
+  }
+
+  if (status === "COMPLETED") {
+    return 100;
+  }
+
+  return Math.min(88, 16 + elapsedSeconds * 4);
+}
+
+function getStageIndex(status: UiRunStatus, elapsedSeconds: number): number {
+  if (status === "IDLE") {
+    return -1;
+  }
+
+  if (status === "STARTING") {
+    return 0;
+  }
+
+  if (status === "FAILED") {
+    return Math.min(3, Math.floor(elapsedSeconds / 10) + 1);
+  }
+
+  if (status === "COMPLETED") {
+    return 3;
+  }
+
+  if (elapsedSeconds < 8) {
+    return 0;
+  }
+
+  if (elapsedSeconds < 18) {
+    return 1;
+  }
+
+  if (elapsedSeconds < 32) {
+    return 2;
+  }
+
+  return 3;
+}
+
+function getMonitorStages(status: UiRunStatus, elapsedSeconds: number): MonitorStage[] {
+  const stageIndex = getStageIndex(status, elapsedSeconds);
+  const labels = [
+    "Dispatch browser",
+    "Sweep SAM.gov listings",
+    "Extract opportunity fields",
+    "Publish structured output",
+  ];
+
+  return labels.map((label, index) => {
+    if (status === "COMPLETED") {
+      return { label, state: "complete" };
+    }
+
+    if (status === "FAILED") {
+      return {
+        label,
+        state: index < stageIndex ? "complete" : index === stageIndex ? "active" : "pending",
+      };
+    }
+
+    if (index < stageIndex) {
+      return { label, state: "complete" };
+    }
+
+    if (index === stageIndex) {
+      return { label, state: "active" };
+    }
+
+    return { label, state: "pending" };
+  });
+}
+
+function getAgentCards(status: UiRunStatus, elapsedSeconds: number): AgentMonitorCard[] {
+  const sequences =
+    status === "COMPLETED"
+      ? [
+          "Mission brief archived",
+          "Listings scanned and scored",
+          "Fields extracted successfully",
+          "JSON payload ready for review",
+        ]
+      : status === "FAILED"
+        ? [
+            "Run interrupted before completion",
+            "Last visible sweep checkpoint recorded",
+            "Partial extraction retained",
+            "Awaiting retry request",
+          ]
+        : [
+            "Preparing search brief",
+            elapsedSeconds < 10
+              ? "Opening stealth browser profile"
+              : elapsedSeconds < 22
+                ? "Scanning SAM.gov search results"
+                : "Refreshing listing windows",
+            elapsedSeconds < 16
+              ? "Waiting for structured content"
+              : elapsedSeconds < 30
+                ? "Extracting opportunity fields"
+                : "Validating schema consistency",
+            elapsedSeconds < 22
+              ? "Standing by for upstream fields"
+              : elapsedSeconds < 36
+                ? "Normalizing JSON payload"
+                : "Publishing results to the interface",
+          ];
+
+  const states: AgentMonitorCard["state"][] =
+    status === "COMPLETED"
+      ? ["complete", "complete", "complete", "complete"]
+      : status === "FAILED"
+        ? ["complete", "active", "idle", "idle"]
+        : status === "IDLE"
+          ? ["idle", "idle", "idle", "idle"]
+          : ["active", "active", elapsedSeconds >= 12 ? "active" : "idle", elapsedSeconds >= 24 ? "active" : "idle"];
+
+  return [
+    {
+      detail:
+        status === "IDLE"
+          ? "Awaiting a judge-triggered discovery run."
+          : sequences[0],
+      label: "Discovery Coordinator",
+      platform: "TinyFish Core",
+      state: states[0],
+    },
+    {
+      detail:
+        status === "IDLE"
+          ? "No procurement portals being scanned yet."
+          : sequences[1],
+      label: "Portal Sweep",
+      platform: "SAM.gov",
+      state: states[1],
+    },
+    {
+      detail:
+        status === "IDLE"
+          ? "Result extraction will begin after launch."
+          : sequences[2],
+      label: "Opportunity Parser",
+      platform: "Structured JSON",
+      state: states[2],
+    },
+    {
+      detail:
+        status === "IDLE"
+          ? "Normalized results will stream to the board here."
+          : sequences[3],
+      label: "Results Publisher",
+      platform: "Judge View",
+      state: states[3],
+    },
+  ];
+}
+
 export function DiscoveryScreen() {
   const [results, setResults] = useState<DiscoveryResult[]>(discoveryResults);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [runState, setRunState] = useState<DiscoveryRunState>({
     error: null,
     lastBackendStatus: null,
-    logs: ["Ready to launch a fresh TinyFish discovery run."],
+    logs: [createLogEntry("Ready to launch a fresh TinyFish discovery run.")],
     message: "Standing by for a new discovery run.",
     runId: null,
+    startedAtMs: null,
     status: "IDLE",
   });
   const [, startTransition] = useTransition();
@@ -97,7 +320,7 @@ export function DiscoveryScreen() {
         const nextStatus = toUiStatus(run.status);
         const statusChanged = previousState.lastBackendStatus !== run.status;
         const nextLogs = statusChanged
-          ? [...previousState.logs, `TinyFish status: ${run.status}`]
+          ? appendLogs(previousState.logs, `TinyFish status: ${run.status}`)
           : previousState.logs;
 
         return {
@@ -105,7 +328,7 @@ export function DiscoveryScreen() {
           lastBackendStatus: run.status,
           logs:
             nextStatus === "COMPLETED"
-              ? [...nextLogs, getResultsMessage(run.results)]
+              ? appendLogs(nextLogs, getResultsMessage(run.results))
               : nextLogs,
           message:
             nextStatus === "COMPLETED"
@@ -114,6 +337,10 @@ export function DiscoveryScreen() {
                 ? run.error || "TinyFish discovery did not complete."
                 : "TinyFish is scanning SAM.gov for procurement opportunities.",
           runId: run.runId,
+          startedAtMs:
+            run.startedAt && !Number.isNaN(new Date(run.startedAt).getTime())
+              ? new Date(run.startedAt).getTime()
+              : previousState.startedAtMs,
           status: nextStatus,
         };
       });
@@ -160,10 +387,10 @@ export function DiscoveryScreen() {
               error instanceof Error
                 ? error.message
                 : "Unable to fetch TinyFish discovery status.",
-            logs: [
-              ...previousState.logs,
+            logs: appendLogs(
+              previousState.logs,
               "Discovery polling failed before completion.",
-            ],
+            ),
             message: "TinyFish discovery polling failed.",
             status: "FAILED",
           }));
@@ -181,14 +408,30 @@ export function DiscoveryScreen() {
     };
   }, [runState.runId, runState.status, startTransition]);
 
+  useEffect(() => {
+    if (runState.status !== "RUNNING" && runState.status !== "STARTING") {
+      return;
+    }
+
+    setNowMs(Date.now());
+    const interval = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [runState.status]);
+
   async function handleRunDiscovery() {
     startTransition(() => {
       setRunState({
         error: null,
         lastBackendStatus: "PENDING",
-        logs: ["Queueing a new TinyFish discovery run..."],
+        logs: [createLogEntry("Queueing a new TinyFish discovery run...")],
         message: "Submitting discovery request to TinyFish.",
         runId: null,
+        startedAtMs: Date.now(),
         status: "STARTING",
       });
     });
@@ -215,11 +458,12 @@ export function DiscoveryScreen() {
           error: null,
           lastBackendStatus: payload.status,
           logs: [
-            "TinyFish accepted the discovery request.",
-            `Run ${formatRunLabel(payload.runId)} started against SAM.gov.`,
+            createLogEntry("TinyFish accepted the discovery request."),
+            createLogEntry(`Run ${formatRunLabel(payload.runId)} started against SAM.gov.`),
           ],
           message: "TinyFish is scanning SAM.gov for procurement opportunities.",
           runId: payload.runId,
+          startedAtMs: Date.now(),
           status: "RUNNING",
         });
       });
@@ -232,11 +476,14 @@ export function DiscoveryScreen() {
               : "Unable to start TinyFish discovery.",
           lastBackendStatus: "FAILED",
           logs: [
-            "TinyFish discovery failed to start.",
-            error instanceof Error ? error.message : "Unknown discovery error.",
+            createLogEntry("TinyFish discovery failed to start."),
+            createLogEntry(
+              error instanceof Error ? error.message : "Unknown discovery error.",
+            ),
           ],
           message: "TinyFish discovery failed to start.",
           runId: null,
+          startedAtMs: null,
           status: "FAILED",
         });
       });
@@ -244,6 +491,12 @@ export function DiscoveryScreen() {
   }
 
   const isBusy = runState.status === "STARTING" || runState.status === "RUNNING";
+  const elapsedSeconds = runState.startedAtMs
+    ? Math.max(0, Math.floor((nowMs - runState.startedAtMs) / 1000))
+    : 0;
+  const estimatedProgress = getEstimatedProgress(runState.status, elapsedSeconds);
+  const monitorStages = getMonitorStages(runState.status, elapsedSeconds);
+  const agentCards = getAgentCards(runState.status, elapsedSeconds);
 
   return (
     <section className={styles.screen}>
@@ -304,7 +557,7 @@ export function DiscoveryScreen() {
         </div>
 
         <aside className={styles.accuracyCard}>
-          <div className={styles.accuracyLabel}>TinyFish Run Status</div>
+          <div className={styles.accuracyLabel}>TinyFish Run Snapshot</div>
           <div className={styles.runStatusTop}>
             <div className={styles.accuracyValue}>{formatRunLabel(runState.runId)}</div>
             <StatusPill
@@ -324,14 +577,6 @@ export function DiscoveryScreen() {
               <strong>{isBusy ? "Every 2.5s" : "Idle"}</strong>
             </div>
           </div>
-          <div className={styles.logPanel}>
-            {runState.logs.slice(-4).map((log) => (
-              <div key={log} className={styles.logRow}>
-                <span className={styles.logDot} />
-                <span>{log}</span>
-              </div>
-            ))}
-          </div>
           {runState.error ? (
             <p className={styles.errorText}>
               <Icon name="warning" />
@@ -340,6 +585,157 @@ export function DiscoveryScreen() {
           ) : null}
         </aside>
       </div>
+
+      <section className={styles.liveSection}>
+        <div className={styles.liveSectionHeader}>
+          <div>
+            <div className={styles.liveEyebrow}>Live TinyFish Monitor</div>
+            <h2 className={styles.liveTitle}>Show the judges the discovery engine running live</h2>
+            <p className={styles.liveDescription}>
+              This panel stays active while TinyFish works so the audience can watch
+              the run ID, elapsed time, execution stages, and agent activity in
+              real time.
+            </p>
+          </div>
+          <div className={styles.liveHeaderBadges}>
+            <div className={styles.livePulseBadge}>
+              <span className={styles.livePulseDot} />
+              {isBusy ? "LIVE" : runState.status === "COMPLETED" ? "COMPLETE" : "READY"}
+            </div>
+            <StatusPill
+              label={runState.status}
+              mono
+              tone={getStatusTone(runState.status)}
+            />
+          </div>
+        </div>
+
+        <div className={styles.liveGrid}>
+          <section className={styles.monitorCard}>
+            <div className={styles.metricGrid}>
+              <article className={styles.metricCard}>
+                <span>Run ID</span>
+                <strong>{formatRunLabel(runState.runId)}</strong>
+                <p>Active TinyFish discovery session</p>
+              </article>
+              <article className={styles.metricCard}>
+                <span>Elapsed</span>
+                <strong>{runState.startedAtMs ? formatElapsed(elapsedSeconds) : "0s"}</strong>
+                <p>Time since the run was launched</p>
+              </article>
+              <article className={styles.metricCard}>
+                <span>Results</span>
+                <strong>{runState.status === "COMPLETED" ? results.length : "Streaming"}</strong>
+                <p>Opportunities returned to the board</p>
+              </article>
+              <article className={styles.metricCard}>
+                <span>Poll cadence</span>
+                <strong>{isBusy ? "2.5s" : "Standby"}</strong>
+                <p>Judge-visible status heartbeat</p>
+              </article>
+            </div>
+
+            <div className={styles.progressPanel}>
+              <div className={styles.progressHeader}>
+                <div>
+                  <div className={styles.progressLabel}>Discovery pipeline progress</div>
+                  <p className={styles.progressDescription}>{runState.message}</p>
+                </div>
+                <strong className={styles.progressValue}>{estimatedProgress}%</strong>
+              </div>
+
+              <div className={styles.progressTrack}>
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${estimatedProgress}%` }}
+                />
+              </div>
+
+              <div className={styles.stageGrid}>
+                {monitorStages.map((stage) => (
+                  <div
+                    key={stage.label}
+                    className={`${styles.stageCard} ${styles[`stage${stage.state}`]}`}
+                  >
+                    <span className={styles.stageIndicator} />
+                    <div>
+                      <div className={styles.stageLabel}>{stage.label}</div>
+                      <div className={styles.stageState}>
+                        {stage.state === "complete"
+                          ? "Complete"
+                          : stage.state === "active"
+                            ? "In Progress"
+                            : "Queued"}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.agentGrid}>
+              {agentCards.map((agent) => (
+                <article
+                  key={agent.label}
+                  className={`${styles.agentCard} ${styles[`agent${agent.state}`]}`}
+                >
+                  <div className={styles.agentCardTop}>
+                    <div>
+                      <div className={styles.agentPlatform}>{agent.platform}</div>
+                      <h3 className={styles.agentLabel}>{agent.label}</h3>
+                    </div>
+                    <div className={styles.agentStateWrap}>
+                      <span className={styles.agentSpinner} />
+                      <span className={styles.agentState}>
+                        {agent.state === "active"
+                          ? "Active"
+                          : agent.state === "complete"
+                            ? "Complete"
+                            : "Standby"}
+                      </span>
+                    </div>
+                  </div>
+                  <p className={styles.agentDetail}>{agent.detail}</p>
+                  <div className={styles.agentFooter}>
+                    <span>{agent.state === "active" ? "Streaming live" : "Status mirrored"}</span>
+                    <strong>{runState.startedAtMs ? formatElapsed(elapsedSeconds) : "Waiting"}</strong>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <aside className={styles.logCard}>
+            <div className={styles.logCardHeader}>
+              <div>
+                <div className={styles.logCardEyebrow}>Execution log</div>
+                <h3 className={styles.logCardTitle}>Visible run activity for judges</h3>
+              </div>
+              <Icon name="pipeline" />
+            </div>
+
+            <div className={styles.logList}>
+              {runState.logs.slice(-8).map((entry) => (
+                <div key={entry.id} className={styles.logListRow}>
+                  <div className={styles.logTime}>{entry.timeLabel}</div>
+                  <div className={styles.logMessage}>{entry.message}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.logFooter}>
+              <div>
+                <span>Current target</span>
+                <strong>SAM.gov Opportunities</strong>
+              </div>
+              <div>
+                <span>Heartbeat</span>
+                <strong>{isBusy ? "Polling live" : "Waiting"}</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
 
       <div className={styles.resultsList}>
         {results.length > 0 ? (

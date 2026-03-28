@@ -261,6 +261,436 @@
   height: 0.95rem;
 }
 
+.liveSection {
+  display: grid;
+  gap: 1rem;
+  padding: 1.35rem;
+  border-radius: 1rem;
+  background:
+    linear-gradient(180deg, rgba(5, 12, 28, 0.9), rgba(9, 16, 30, 0.96)),
+    rgba(19, 27, 46, 0.94);
+  border: 1px solid rgba(68, 226, 205, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.liveSectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.liveEyebrow {
+  color: rgba(68, 226, 205, 0.82);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.liveTitle {
+  margin-top: 0.55rem;
+  font-size: clamp(1.55rem, 2.2vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.liveDescription {
+  max-width: 46rem;
+  margin-top: 0.65rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.liveHeaderBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.livePulseBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 999px;
+  color: rgba(235, 255, 252, 0.92);
+  background: rgba(8, 36, 33, 0.88);
+  border: 1px solid rgba(68, 226, 205, 0.16);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.livePulseDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--teal);
+  box-shadow: 0 0 0 0 rgba(68, 226, 205, 0.55);
+  animation: discoveryPulse 1.6s infinite;
+}
+
+.liveGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.75fr);
+  gap: 1rem;
+}
+
+.monitorCard,
+.logCard {
+  border-radius: 1rem;
+  background: rgba(8, 14, 26, 0.82);
+  border: 1px solid rgba(91, 104, 129, 0.12);
+}
+
+.monitorCard {
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.metricCard {
+  padding: 0.95rem 1rem;
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(14, 23, 41, 0.9), rgba(12, 20, 34, 0.92)),
+    rgba(12, 20, 34, 0.92);
+  border: 1px solid rgba(112, 126, 155, 0.12);
+}
+
+.metricCard span {
+  display: block;
+  color: rgba(185, 200, 222, 0.66);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.metricCard strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.metricCard p {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.progressPanel {
+  padding: 1rem;
+  border-radius: 0.95rem;
+  background: rgba(7, 13, 24, 0.82);
+  border: 1px solid rgba(68, 226, 205, 0.1);
+}
+
+.progressHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.progressLabel {
+  color: rgba(185, 200, 222, 0.72);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.progressDescription {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.progressValue {
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #d8fffa;
+}
+
+.progressTrack {
+  position: relative;
+  margin-top: 1rem;
+  width: 100%;
+  height: 0.8rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(31, 40, 57, 0.94);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(68, 226, 205, 0.72), rgba(109, 112, 251, 0.78)),
+    rgba(68, 226, 205, 0.72);
+  box-shadow: 0 10px 24px -14px rgba(68, 226, 205, 0.7);
+  transition: width 300ms ease;
+}
+
+.stageGrid {
+  margin-top: 0.95rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stageCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(91, 104, 129, 0.12);
+  background: rgba(10, 18, 32, 0.86);
+}
+
+.stageIndicator {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+}
+
+.stageLabel {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.stageState {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.stageactive {
+  border-color: rgba(68, 226, 205, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(68, 226, 205, 0.06);
+}
+
+.stageactive .stageIndicator {
+  background: var(--teal);
+  box-shadow: 0 0 0 0 rgba(68, 226, 205, 0.55);
+  animation: discoveryPulse 1.6s infinite;
+}
+
+.stagecomplete .stageIndicator {
+  background: var(--violet);
+}
+
+.stagepending .stageIndicator {
+  background: rgba(185, 200, 222, 0.25);
+}
+
+.agentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.agentCard {
+  padding: 1rem;
+  border-radius: 0.95rem;
+  background:
+    radial-gradient(circle at top right, rgba(68, 226, 205, 0.08), transparent 34%),
+    rgba(10, 17, 29, 0.92);
+  border: 1px solid rgba(91, 104, 129, 0.12);
+}
+
+.agentactive {
+  border-color: rgba(68, 226, 205, 0.2);
+}
+
+.agentcomplete {
+  border-color: rgba(109, 112, 251, 0.22);
+}
+
+.agentidle {
+  opacity: 0.82;
+}
+
+.agentCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.agentPlatform {
+  color: rgba(68, 226, 205, 0.84);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.agentLabel {
+  margin-top: 0.4rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.agentStateWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.agentSpinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  border: 2px solid rgba(68, 226, 205, 0.18);
+  border-top-color: var(--teal);
+  animation: discoverySpin 0.9s linear infinite;
+}
+
+.agentcomplete .agentSpinner {
+  border-color: rgba(109, 112, 251, 0.2);
+  border-top-color: var(--violet);
+  animation: none;
+}
+
+.agentidle .agentSpinner {
+  border-color: rgba(185, 200, 222, 0.18);
+  border-top-color: rgba(185, 200, 222, 0.42);
+  animation-duration: 1.8s;
+}
+
+.agentState {
+  color: rgba(218, 255, 251, 0.9);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.agentDetail {
+  margin-top: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  min-height: 3rem;
+}
+
+.agentFooter {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: rgba(185, 200, 222, 0.7);
+  font-size: 0.76rem;
+}
+
+.agentFooter strong {
+  color: rgba(235, 255, 252, 0.92);
+  font-size: 0.82rem;
+}
+
+.logCard {
+  padding: 1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.logCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.logCardHeader svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--teal);
+}
+
+.logCardEyebrow {
+  color: rgba(185, 200, 222, 0.68);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.logCardTitle {
+  margin-top: 0.45rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.logList {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.logListRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 0.8rem;
+  background: rgba(12, 20, 34, 0.9);
+  border: 1px solid rgba(91, 104, 129, 0.1);
+}
+
+.logTime {
+  color: rgba(68, 226, 205, 0.84);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.logMessage {
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-size: 0.86rem;
+}
+
+.logFooter {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.logFooter span {
+  display: block;
+  color: rgba(185, 200, 222, 0.64);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.logFooter strong {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+}
+
 .graphic {
   position: absolute;
   right: 1rem;
@@ -441,6 +871,13 @@
     grid-template-columns: 1fr;
   }
 
+  .liveGrid,
+  .metricGrid,
+  .stageGrid,
+  .agentGrid {
+    grid-template-columns: 1fr;
+  }
+
   .resultStats {
     justify-content: start;
   }
@@ -457,11 +894,50 @@
     align-items: flex-start;
   }
 
+  .liveSectionHeader,
+  .progressHeader,
+  .logCardHeader {
+    flex-direction: column;
+  }
+
   .filterRow {
     flex-direction: column;
   }
 
+  .logListRow {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .logFooter {
+    grid-template-columns: 1fr;
+  }
+
   .resultStats {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@keyframes discoveryPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(68, 226, 205, 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 10px rgba(68, 226, 205, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(68, 226, 205, 0);
+  }
+}
+
+@keyframes discoverySpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }
