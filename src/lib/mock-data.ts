@@ -87,7 +87,7 @@ export const procurementLog = [
   },
 ] as const;
 
-export const discoveryResults = [
+export const discoveryResults: DiscoveryResult[] = [
   {
     budget: "$12,400,000",
     deadline: "Oct 14, 2024",
@@ -96,6 +96,7 @@ export const discoveryResults = [
     id: "FA8500-24-S-1234",
     location: "Washington, DC",
     source: "SAM.GOV",
+    sourceUrl: "https://sam.gov/",
     title: "Cognitive EW Defensive Systems Modernization",
   },
   {
@@ -106,6 +107,7 @@ export const discoveryResults = [
     id: "GSA-SCHED-47-2",
     location: "Denver, CO",
     source: "GSA ADVANTAGE",
+    sourceUrl: "https://www.gsaadvantage.gov/",
     title: "Zero Trust Cloud Gateway Deployment",
   },
   {
@@ -116,6 +118,7 @@ export const discoveryResults = [
     id: "NY-S-22485",
     location: "Albany, NY",
     source: "STATE.GOV",
+    sourceUrl: "https://www.nyscr.ny.gov/",
     title: "Digital Identity Management Framework",
   },
   {
@@ -126,9 +129,10 @@ export const discoveryResults = [
     id: "W911NF-24-R-0012",
     location: "Huntsville, AL",
     source: "US ARMY",
+    sourceUrl: "https://sam.gov/",
     title: "Tactical Edge Computing Solutions",
   },
-] as const;
+];
 
 export const discoveryInsights = [
   {
@@ -231,3 +235,4 @@ export const activityFeed = [
   "[14:22:01] Submission Agent (TinyFish) initiated handshake with Portal 02...",
   "[14:21:45] Validation complete: All 42 required fields satisfy RFP criteria.",
 ] as const;
+import type { DiscoveryResult } from "@/lib/discovery";
